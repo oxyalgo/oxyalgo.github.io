@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-# Primary site has moved to oxyalgo.online
-Sitemap: https://oxyalgo.online/sitemap.xml
+# OXY ALGO lives at oxyalgo.com
+Sitemap: https://oxyalgo.com/sitemap.xml
