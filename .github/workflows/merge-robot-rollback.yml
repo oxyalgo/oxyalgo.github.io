@@ -1,0 +1,40 @@
+# One-click undo (2026-12-17): Actions -> "Merge robot rollback" -> Run workflow.
+# Or: gh workflow run merge-robot-rollback.yml -R oxyalgo/<repo> [-f to=<commit>]
+# Puts the code of <to> (default: the release branch as it was before the robot's last merge)
+# back as a NEW commit on the release branch. No force push, no history rewrite; workflow files
+# stay as they are. The push deploys like any merge, then release.sh runs if present.
+name: Merge robot rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: Commit to go back to (empty = before the robot's last merge)
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE: main
+      BRANCH: ${{ github.ref_name }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TO: ${{ inputs.to }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - id: rollback
+        run: bash .github/merge-robot/robot.sh rollback
+      - name: Release (.github/merge-robot/release.sh, if this repo has one)
+        if: steps.rollback.outputs.shipped == 'true' && hashFiles('.github/merge-robot/release.sh') != ''
+        run: bash .github/merge-robot/release.sh
