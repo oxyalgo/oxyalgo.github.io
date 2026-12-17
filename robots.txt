@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-# OXY ALGO lives at oxyalgo.com
-Sitemap: https://oxyalgo.com/sitemap.xml
